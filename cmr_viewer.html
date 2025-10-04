@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pantanal | Visualizador CMR Sentinel-1 (Poconé)</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --card: #161b22;
+      --muted: #a0aec0;
+      --text: #e6edf3;
+      --accent: #4cc9f0;
+      --good: #2ea043;
+      --warn: #f2a900;
+      --bad: #f85149;
+      --border: #30363d;
+    }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    header { margin-bottom: 24px; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p.lead { color: var(--muted); margin: 0 0 16px; }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 900px) { .grid.cols-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card h2 { font-size: 18px; margin: 0 0 12px; }
+    .card h3 { font-size: 16px; margin: 0 0 10px; color: var(--muted); }
+    figure { margin: 0; }
+    figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+    .images-row { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1100px) { .images-row { grid-template-columns: 1fr; } }
+    .hint { color: var(--muted); font-size: 12px; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    input[type="search"] { background: #0b0f14; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; outline: none; width: 260px; }
+    .table-wrap { width: 100%; overflow: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table { border-collapse: collapse; width: 100%; min-width: 720px; }
+    thead th { position: sticky; top: 0; background: #0b0f14; z-index: 1; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 12px; font-size: 13px; text-align: left; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pantanal | Visualizador CMR Sentinel-1 (Poconé)</h1>
+      <p class="lead">Coleção: C1214470488-ASF | BBox: -57.30,-16.85,-56.00,-16.00</p>
+      <div class="hint">Este painel carrega os CSVs gerados em cmr_results/ e exibe imagens browse (quando disponíveis) em cmr_browse/.</div>
+    </header>
+
+    <section class="card">
+      <h2>Fogo 2020 — comparação Antes vs Depois</h2>
+      <div class="images-row">
+        <figure>
+          <img src="cmr_browse/fire_2020_before.png" alt="Antes do Fogo (Jun/2020)" onerror="this.style.display='none'">
+          <figcaption class="hint">Antes do fogo (Junho/2020)</figcaption>
+        </figure>
+        <figure>
+          <img src="cmr_browse/fire_2020_after.png" alt="Depois do Fogo (Set-Out/2020)" onerror="this.style.display='none'">
+          <figcaption class="hint">Depois do fogo (Set–Out/2020)</figcaption>
+        </figure>
+        <figure>
+          <img src="cmr_browse/fire_2020_comparison.png" alt="Comparação lado a lado" onerror="this.style.display='none'">
+          <figcaption class="hint">Comparação lado a lado</figcaption>
+        </figure>
+      </div>
+      <div class="hint" style="margin-top:8px">Se as imagens não aparecerem, provavelmente não havia link de browse para esses granules (SLC raramente tem preview). Use os links de download nas tabelas abaixo para processar em um GIS.</div>
+    </section>
+
+    <div class="grid cols-2" style="margin-top:16px">
+      <section class="card">
+        <div class="row">
+          <h2 style="margin:0">Fire 2020 — Antes (Jun/2020)</h2>
+          <span id="cnt-before" class="badge">0 itens</span>
+        </div>
+        <div class="row" style="margin:10px 0 8px">
+          <input id="filter-before" type="search" placeholder="Filtrar... (ex.: S1A_IW)" />
+        </div>
+        <div class="table-wrap">
+          <table id="table-before">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <h2 style="margin:0">Fire 2020 — Depois (Set–Out/2020)</h2>
+          <span id="cnt-after" class="badge">0 itens</span>
+        </div>
+        <div class="row" style="margin:10px 0 8px">
+          <input id="filter-after" type="search" placeholder="Filtrar... (ex.: 2020-09-18)" />
+        </div>
+        <div class="table-wrap">
+          <table id="table-after">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px">
+      <div class="row">
+        <h2 style="margin:0">Mineração — Agosto/2025</h2>
+        <span id="cnt-mining" class="badge">0 itens</span>
+      </div>
+      <div class="row" style="margin:10px 0 8px">
+        <input id="filter-mining" type="search" placeholder="Filtrar... (ex.: S1B)" />
+      </div>
+      <div class="table-wrap">
+        <table id="table-mining">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function loadCSV(path) {
+      try {
+        const res = await fetch(path);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        return parseCSV(text);
+      } catch (e) {
+        console.warn('Falha ao carregar', path, e);
+        return null;
+      }
+    }
+
+    function parseCSV(text) {
+      // Parser simples (campos sem vírgulas entre aspas). Adequado aos CSVs gerados.
+      const lines = text.trim().split(/\r?\n/);
+      if (!lines.length) return { headers: [], rows: [] };
+      const headers = lines[0].split(',');
+      const rows = lines.slice(1).map(l => l.split(','));
+      return { headers, rows };
+    }
+
+    function renderTable(elTable, data, filterInput, countBadgeId) {
+      const thead = elTable.querySelector('thead');
+      const tbody = elTable.querySelector('tbody');
+      thead.innerHTML = '';
+      tbody.innerHTML = '';
+
+      if (!data || !data.headers.length) {
+        thead.innerHTML = '<tr><th>Nenhum dado</th></tr>';
+        return;
+      }
+
+      const trh = document.createElement('tr');
+      for (const h of data.headers) {
+        const th = document.createElement('th');
+        th.textContent = h;
+        trh.appendChild(th);
+      }
+      thead.appendChild(trh);
+
+      const renderRows = (rows) => {
+        tbody.innerHTML = '';
+        document.getElementById(countBadgeId).textContent = `${rows.length} itens`;
+        for (const r of rows) {
+          const tr = document.createElement('tr');
+          r.forEach((cell, idx) => {
+            const td = document.createElement('td');
+            const h = data.headers[idx] || '';
+            if ((h === 'data_link' || h === 'browse_link') && cell) {
+              const a = document.createElement('a');
+              a.href = cell; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'abrir';
+              td.appendChild(a);
+            } else {
+              td.textContent = cell;
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+      };
+
+      let current = data.rows;
+      renderRows(current);
+
+      if (filterInput) {
+        filterInput.addEventListener('input', () => {
+          const q = filterInput.value.toLowerCase().trim();
+          if (!q) { renderRows(data.rows); return; }
+          const filtered = data.rows.filter(r => r.some(c => (c||'').toLowerCase().includes(q)) );
+          renderRows(filtered);
+        });
+      }
+    }
+
+    (async function init() {
+      const before = await loadCSV('cmr_results/fire_2020_before.csv');
+      const after  = await loadCSV('cmr_results/fire_2020_after.csv');
+      const mining = await loadCSV('cmr_results/mining_aug_2025.csv');
+
+      renderTable(document.getElementById('table-before'), before, document.getElementById('filter-before'), 'cnt-before');
+      renderTable(document.getElementById('table-after'),  after,  document.getElementById('filter-after'),  'cnt-after');
+      renderTable(document.getElementById('table-mining'), mining, document.getElementById('filter-mining'), 'cnt-mining');
+    })();
+  </script>
+</body>
+</html>

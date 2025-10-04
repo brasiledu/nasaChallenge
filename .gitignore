@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+.venv*/
+.pytest_cache/
+.coverage*
+.cache/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# VS Code / IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Logs
+*.log
+logs/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Builds
+build/
+dist/
+
+# Project data (generated or large)
+cmr_browse/
+sentinel_browse/
+cmr_results/
+images/
+csv/
+
+# Node (if any)
+node_modules/
